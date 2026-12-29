@@ -81,6 +81,14 @@ Pedidos directos del usuario, todavía no investigados — candidatos para `orch
 ## 🔧 Backend (specialist-be)
 
 **Bugs / permisos**
+- **`UserStatus` (`SUSPENDED`/`BANNED`) no se aplica en el path de autorización real** — un admin
+  puede bloquear/banear un usuario desde `specialist-admin` (PUT `/admin/users/:id/status`, ya
+  implementado), pero `ProfileActivationService.canOperate()`, `RequestService.create()` y
+  `AuthenticationService.validateUserById()` nunca leen `user.status`, así que ese usuario puede
+  seguir logueándose y creando solicitudes con normalidad. Hallazgo de
+  `docs/notes/2026-12-user-profile-state-audit.md` (specialist-be), verificado contra el código.
+  Encarar: decidir en qué punto(s) cortar (login vs. cada acción vs. ambos) y qué mensaje mostrar al
+  usuario bloqueado/baneado.
 - Verificar acceso a solicitudes completadas mostradas en perfiles públicos de otros especialistas.
 - Revisar validación de permisos en fotos de solicitudes (¿son públicas las de un trabajo
   completado? ¿quién ve las de uno en progreso?).
