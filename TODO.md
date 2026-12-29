@@ -175,9 +175,6 @@ Pedidos directos del usuario, todavía no investigados — candidatos para `orch
 - Vista de detalle de Request: agregar la posibilidad de bloquear una imagen individual (definir si
   el flag vive en backend o es solo UI de admin).
 - Evaluar qué tan complejo es hacer el admin mobile responsive (hoy no está pensado para mobile).
-- `DEPLOYMENT.md` (raíz) no documenta el deploy de `specialist-admin` en Vercel — solo tiene el
-  paso a paso de `specialist-fe`. Agregar la sección equivalente (root directory
-  `specialist-admin`, `NEXT_PUBLIC_API_URL` con `/api` incluido).
 - ~~En Admin Settings debe figurar información de cómo está configurado el envío de mensajes por
   WhatsApp, tanto para follow-up como para soporte.~~ **Resuelto 2026-09-29**
   (`specialist-admin` [#21](https://github.com/DiegoSana/specialist-admin/pull/21), mergeado, con

@@ -152,6 +152,40 @@ Click **Deploy** and wait for completion.
 
 ---
 
+## 🛠️ Step 4: Admin Deployment (Vercel)
+
+`specialist-admin` deploys the same way as `specialist-fe` (Step 3), as a **separate** Vercel
+project pointed at the same GitHub repo set — it is its own app, not a route inside `specialist-fe`.
+
+### 4.1 Import to Vercel
+1. Go to [vercel.com](https://vercel.com)
+2. Click **New Project**
+3. Import the `specialist-admin` GitHub repository (separate repo from `specialist-fe`)
+
+### 4.2 Configure Build
+- **Framework Preset**: Next.js
+- **Root Directory**: `specialist-admin`
+- **Build Command**: `npm run build`
+- **Output Directory**: `.next`
+
+### 4.3 Set Environment Variables
+In Vercel dashboard, add:
+
+| Name | Value |
+|------|-------|
+| `NEXT_PUBLIC_API_URL` | `https://specialist-api.fly.dev/api` |
+
+⚠️ Unlike `specialist-fe`'s `NEXT_PUBLIC_API_URL` (no `/api` suffix — it goes through a Next.js
+`rewrites()` proxy), `specialist-admin` calls the backend directly and expects the `/api` suffix
+already included in this variable (see `specialist-admin/CLAUDE.md` Gotchas). Don't copy the value
+from the `specialist-fe` project in Vercel.
+
+### 4.4 Deploy
+Click **Deploy** and wait for completion. The admin app's own login lives at `/admin/login`
+(`user.isAdmin` required) — it does not share a session with `specialist-fe`.
+
+---
+
 ## 🔄 Continuous Deployment
 
 ### GitHub Actions (Optional but Recommended)
@@ -208,7 +242,13 @@ Add it as `FLY_API_TOKEN` secret in GitHub repository settings.
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `NEXT_PUBLIC_API_URL` | ✅ | Backend API URL (e.g., `https://specialist-api.fly.dev`) |
+| `NEXT_PUBLIC_API_URL` | ✅ | Backend API URL, **no** `/api` suffix (e.g., `https://specialist-api.fly.dev`) — `specialist-fe` proxies through its own `rewrites()` |
+
+### Admin (Vercel Environment Variables)
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_API_URL` | ✅ | Backend API URL, **with** `/api` suffix (e.g., `https://specialist-api.fly.dev/api`) — `specialist-admin` calls the backend directly, no proxy |
 
 ---
 
