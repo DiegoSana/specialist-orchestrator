@@ -1,6 +1,6 @@
 ---
 name: orchestrate-feature
-description: Investigate a feature/bug requirement across the Specialist repos, plan the cross-repo contract, and delegate implementation to one subagent per affected repo (specialist-be, specialist-fe, specialist-admin, specialist-shared). Use when a request in /var/www/specialist arrives that plausibly spans more than one repo — a new API + UI, a changed DTO shape, anything touching both backend and a frontend.
+description: Investigate a feature/bug requirement across the Specialist repos, plan the cross-repo contract, and delegate implementation to one subagent per affected repo (specialist-be, specialist-fe, specialist-admin, specialist-shared), optionally followed by a specialist-e2e spec task when the feature touches a flow that suite already covers. Use when a request in /var/www/specialist arrives that plausibly spans more than one repo — a new API + UI, a changed DTO shape, anything touching both backend and a frontend.
 ---
 
 # orchestrate-feature
@@ -39,7 +39,15 @@ Write this down explicitly (in your own response, not just in your head) before 
 
 - **Which repos are affected**, and in dependency order. Typical order:
   `specialist-shared` (only if a shared type/contract needs to change) → `specialist-be` → then
-  `specialist-fe` and/or `specialist-admin` in parallel.
+  `specialist-fe` and/or `specialist-admin` in parallel → optionally `specialist-e2e` last (see
+  below).
+- **Whether `specialist-e2e` applies**: check if the feature/bug touches a core flow that suite
+  already covers — login, crear solicitud pública/directa, expresar/retirar interés, moderación de
+  reviews (see `specialist-e2e/CLAUDE.md`'s "Layout" section for the current spec list). If so, plan
+  a 5th, optional delegated task for it: add a new spec, or update an existing one, once the
+  be/fe/admin contract is confirmed. If the feature doesn't touch any flow that suite covers (e.g. a
+  copy change, an admin-only report, something with no UI flow at all), skip this — don't invent
+  E2E coverage for something the suite was never scoped to exercise.
 - **The interface between repos**: exact endpoint path + HTTP method, request/response field
   names and types, new enum values, new i18n keys, any new domain event. This is the contract
   every delegated agent will build against — if backend and frontend agents each guess
@@ -60,6 +68,15 @@ in a single message with multiple `Agent` calls so they run in parallel; run the
 repo(s) first and wait for that result before delegating the dependents, since they need the
 confirmed real shape (not just the planned one — a backend agent may reasonably adjust a field name
 while implementing; carry the *actual* final shape forward, not the plan, when it diverges).
+
+If step 2 flagged `specialist-e2e` as applicable, delegate that task **after** the be/fe/admin
+agents report back, not in parallel with them — an E2E spec needs the real selectors/flow the
+fe/admin agents actually built, not the planned one, and it drives their apps' real dev servers
+rather than mocks, so it can't usefully start before that code exists. Point the agent at
+`specialist-e2e/CLAUDE.md` (layout, running instructions, known gaps) and `.claude/rules/` (seed
+accounts only, real-webhook WhatsApp simulation, cleanup-endpoint limitations, spec-writing
+gotchas) first, and at the closest existing spec file as a pattern to extend rather than a
+from-scratch write.
 
 Each prompt must be self-contained (the subagent starts with zero context) and should include:
 
@@ -100,7 +117,9 @@ this exception explicitly in that agent's prompt and in your own plan write-up.
   agree with each other (e.g. the field name the backend agent used matches what the frontend
   agent consumed) — if they don't, that's a bug to fix now, before handing back to the user.
 - Give the user one unified summary: what changed per repo, test/lint/build status per repo,
-  branch name(s), commit hashes, and anything you had to decide or deviate on.
+  branch name(s), commit hashes, and anything you had to decide or deviate on. If
+  `specialist-e2e` was in scope, say explicitly whether a spec was added/updated there or
+  deliberately skipped (and why) — don't leave it ambiguous whether E2E coverage was considered.
 - Ask before pushing/opening PRs for the remaining repos (unless the original request already said
   to do that) — mirror the manual flow: `git push -u origin <branch>` then `gh pr create --repo
   DiegoSana/<name> --head <branch> --base main ...` (use `--repo` explicitly, see root `CLAUDE.md`
