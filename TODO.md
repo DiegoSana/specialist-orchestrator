@@ -84,15 +84,6 @@ Pedidos directos del usuario, todavía no investigados — candidatos para `orch
 - Verificar acceso a solicitudes completadas mostradas en perfiles públicos de otros especialistas.
 - Revisar validación de permisos en fotos de solicitudes (¿son públicas las de un trabajo
   completado? ¿quién ve las de uno en progreso?).
-- `prisma migrate dev` roto por orden del historial de migraciones:
-  `20250127000000_add_request_interactions` ordena antes que `20251215200251_init` pero depende de
-  una tabla que recién crea `init`, falla con `P3006` en cualquier bootstrap desde cero (DB nueva,
-  CI, disaster recovery). Arreglo real: renombrar la carpeta a un timestamp posterior — pero antes
-  hay que corregir el registro `_prisma_migrations` en la DB de producción (Fly/Supabase, la
-  migración es de enero 2025 y probablemente ya está aplicada ahí), si no el próximo `migrate
-  deploy` la reintenta y rompe. Workaround actual para migraciones nuevas: aplicar a mano vía
-  `prisma db execute` + `migrate resolve --applied`, sin pasar por `migrate dev`. Ver
-  `docs/guides/MIGRATION_GUIDE.md`.
 - Decidir si mantener o eliminar `quoteAmount`/`quoteNotes` en `Request` (hoy sin uso, no es MVP).
 
 **Notificaciones / WhatsApp**
