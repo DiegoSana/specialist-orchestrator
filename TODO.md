@@ -152,34 +152,32 @@ Pedidos directos del usuario, todavía no investigados — candidatos para `orch
 - UX: loading states consistentes (skeletons en vez de spinners), empty states con
   call-to-action, optimistic updates en acciones frecuentes, toast notifications, animaciones y
   transiciones (menor prioridad).
-- **Responsive roto a ~360px** en pantallas core: Job Board, perfil de especialista, formulario de
-  nueva solicitud, lista de especialistas interesados — si el canal principal es mobile, afecta el
-  flujo central, no una pantalla secundaria.
 - Tests: ampliar cobertura de hooks y de componentes críticos.
-- Job Board: filtro por palabra clave (trade o nombre del proveedor), con debounce.
-- Company profiles: mostrar tipo de proveedor (Professional/Company) en la lista de interesados;
-  página de perfil público de empresa (hoy solo existe la pantalla de setup, no una vista pública).
+- **Company profiles: página de perfil público de empresa** (hoy solo existe la pantalla de setup,
+  no una vista pública) y mostrar tipo de proveedor (Professional/Company) en la lista de
+  interesados. Subida de prioridad (grooming 2026-12-30, PO): si el próximo foco es profundizar
+  perfiles de empresa, cobra más relevancia — no bloqueante, pero adelante en la cola.
 - Evaluar eliminar traducciones de quotes (`acceptQuote`, `quote`, `amount`) si no se van a
   implementar.
-- **Cerrar `/professionals` (hoy público, sin auth guard) detrás de login para el MVP**, igual que
-  el resto de la app. Decisión PO 2026-10-01: dejar todo privado salvo el landing hasta sumar
-  usuarios — mostrar el directorio de profesionales vacío o con pocos registros da peor primera
-  impresión que pedir registro antes de navegar. Reabrir como directorio público cuando haya masa
-  crítica de oferta (umbral propuesto: ~15-20 profesionales activos en alguna categoría), ya que
-  ahí sí conviene el SEO/descubrimiento orgánico que hoy se resigna a propósito.
+- `/professionals` quedó detrás de login para el MVP (resuelto 2026-12-29, PR
+  [#68](https://github.com/DiegoSana/specialist-fe/pull/68)). Reabrir como directorio público
+  cuando haya masa crítica de oferta (umbral propuesto: ~15-20 profesionales activos en alguna
+  categoría) — ahí sí conviene el SEO/descubrimiento orgánico que hoy se resigna a propósito.
 
 ---
 
 ## 🛠️ Admin (specialist-admin)
 
-- Dashboard con métricas reales (hoy placeholder).
-- Gestión de usuarios: CRUD completo (hoy solo listar/ver/cambiar estado/confirmar
-  email-teléfono). Agregar bloquear y eliminar usuarios. Sacar las acciones rápidas de la grilla de
-  usuarios — todas las acciones (incluidas las nuevas) van en la vista de detalle del usuario, no
-  en la grilla.
+- Gestión de usuarios: eliminar usuarios (bloquear/banear y sacar las acciones rápidas de la
+  grilla a la vista de detalle ya resuelto 2026-12-29, PR
+  [#50](https://github.com/DiegoSana/specialist-admin/pull/50)). Cuestionado en el grooming
+  2026-12-30 (PO): con banear ya andando como mecanismo de moderación (una vez resuelto el bug de
+  `UserStatus` de Backend → Bugs/permisos), evaluar si hace falta además un borrado duro para el
+  MVP antes de encararlo.
 - Gestión de solicitudes y de perfiles Profesional/Empresa (acciones administrativas más allá de
   ver).
-- Generar `components/ui/` de shadcn (ya configurado en `components.json`, falta generar).
+- Completar `components/ui/` de shadcn — ya existen `button.tsx` y `dialog.tsx`; confirmar qué
+  falta realmente (table, select, input, …) antes de asumir que no hay nada generado.
 - Vista de detalle de Request: agregar la posibilidad de bloquear una imagen individual (definir si
   el flag vive en backend o es solo UI de admin).
 - Evaluar qué tan complejo es hacer el admin mobile responsive (hoy no está pensado para mobile).
