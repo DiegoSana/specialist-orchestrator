@@ -52,11 +52,10 @@ Pedidos directos del usuario, todavía no investigados — candidatos para `orch
 
 **Oportunidades de negocio/producto — auditoría multi-agente (2026-12-31)**, cada una verificada
 contra el código real de specialist-be/specialist-fe, no especulación:
-- **"Favoritos" (guardar profesional) modelado 100% en el dominio pero sin forma de usarlo** —
-  `Client.savedProfessionals` (`prisma/schema.prisma:74`) y `ClientEntity.isSavedProfessional`/
-  `addSaved`/`removeSaved` ya existen e implementados, pero `ClientsController` no expone ningún
-  endpoint para agregar/quitar/listar, y specialist-fe no lo referencia en ningún lado. Gancho de
-  retención barato con media implementación ya hecha.
+- **"Favoritos" (guardar profesional): falta el consumo en specialist-fe.** Backend resuelto
+  (`specialist-be`#119, pendiente de merge): `GET/POST/DELETE /clients/me/saved-professionals(/:id)`
+  ya existen. specialist-fe todavía no los referencia en ningún lado (ni botón de "guardar", ni
+  pantalla de favoritos) — falta la UI para que el gancho de retención sea usable.
 - **Reviews "destacadas" (`Review.isFeatured`, curadas desde `/admin/reviews`) nunca se muestran
   como prueba social pública** — hoy solo se usan en specialist-fe para que un profesional evalúe a
   un cliente antes de tomar un trabajo (`client-reputation-card.tsx`, `applications-list.tsx`),
@@ -179,12 +178,6 @@ contra el código real de specialist-be/specialist-fe, no especulación:
   `requests-notifications.handler.ts:68-70`) tampoco aplica filtro de zona/ciudad. Hoy bajo impacto
   (seed todo en Bariloche) pero bloquea el mecanismo central de "demanda relevante" apenas haya
   más de una ciudad.
-- **Profesional "no elegido" nunca se entera** — `RequestInterestStatusChangedEvent` se publica en
-  cada transición de interés (incluido `NOT_CHOSEN`) pero no tiene ningún handler suscripto
-  (confirmado en `src/requests/CLAUDE.md`: "not consumed yet, notifying non-chosen providers is
-  PR4/notifications"). Solo se entera si vuelve a entrar a `/requests/interested` y nota el cambio.
-  Afecta directo la confianza del lado oferta del marketplace; el evento ya existe, falta el
-  consumidor.
 - **`NotificationDispatchService.dispatchPending()` nunca implementó el branch de WhatsApp**
   (`dispatch-service.ts`, solo despacha `EMAIL` — el de `WHATSAPP` es un comentario
   `// WhatsApp pending dispatch comes later.`), a pesar de que `NotificationChannel`/
@@ -208,9 +201,8 @@ contra el código real de specialist-be/specialist-fe, no especulación:
 - **Performance — hallazgos de auditoría multi-agente (2026-12-31)**:
   - `Request` (el modelo más transaccional) no tiene **ningún índice** (`prisma/schema.prisma:215-246`)
     — cada `findByClientId`/`findByProviderId`/`findPublicRequests`/`findStaleByStatus` y los
-    `groupBy` de stats hacen scan completo. Agregar `@@index([clientId, createdAt])`,
-    `@@index([providerId, createdAt])`, `@@index([isPublic, status, tradeId])`,
-    `@@index([status, updatedAt])`.
+    `groupBy` de stats hacen scan completo. **Resuelto** (`specialist-be`#120, pendiente de merge):
+    se agregaron los `@@index` faltantes en `Request`, `RequestInterest` y `Review`.
   - Listados principales de `Request` sin paginar (`prisma-request.repository.ts:81-183`) y siempre
     con include completo, contra la convención propia del repo de `?page=&limit=` + `{data, meta}`.
   - `GET /providers` (`profiles/presentation/providers.controller.ts:144-200`) trae todos los
@@ -219,9 +211,6 @@ contra el código real de specialist-be/specialist-fe, no especulación:
   - N+1 real en el listado de conversaciones de WhatsApp del admin
     (`prisma-request-interaction.query-repository.ts:87-100`, método `hydrate`): una query por cada
     conversación de la página en vez de una sola con `DISTINCT ON`/window function.
-  - Falta `@@index([serviceProviderId])` en `Review` y `RequestInterest`, y
-    `@@index([revieweeUserId, direction, status])` en `Review` — hoy solo hay `@@unique` compuestos
-    que no sirven de índice para buscar por la segunda columna sola.
   - Rating promedio recalculado trayendo filas y reduciendo en JS (`review.service.ts:524-554,560-579`)
     en cada approve/reject/delete — cambiar a `prisma.review.aggregate({_avg, _count})`.
   - Fan-out de notificaciones secuencial, un `await` por profesional matcheado en vez de
